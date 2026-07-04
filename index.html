@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium, interactive image gallery showcasing stunning photography. Features include live search, category filtering, a favorites collection, and an advanced lightbox with slideshow and zoom capabilities.">
+    <title>Aetheria | Premium Art & Photography Gallery</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="main-header glass-panel">
+            <div class="header-brand">
+                <i class="fa-solid fa-wand-magic-sparkles brand-icon"></i>
+                <h1 class="brand-title">Image Gallery</h1>
+            </div>
+            
+            <!-- Global Controls / Filters -->
+            <div class="header-controls">
+                <!-- Search Bar -->
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="gallery-search" placeholder="Search photos, camera, tags..." autocomplete="off">
+                    <button id="clear-search-btn" class="clear-btn" aria-label="Clear search">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <!-- Theme Switcher Button -->
+                <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle theme" title="Toggle Theme">
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <i class="fa-solid fa-sun theme-icon-light"></i>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Navigation / Category Filters -->
+        <nav class="filter-navigation">
+            <div class="categories-scroll-wrapper">
+                <ul class="categories-list" id="categories-filter">
+                    <li><button class="category-btn active" data-category="all" id="btn-cat-all"><i class="fa-solid fa-border-all"></i> All Works</button></li>
+                    <li><button class="category-btn" data-category="nature" id="btn-cat-nature"><i class="fa-solid fa-leaf"></i> Nature</button></li>
+                    <li><button class="category-btn" data-category="urban" id="btn-cat-urban"><i class="fa-solid fa-city"></i> Urban</button></li>
+                    <li><button class="category-btn" data-category="space" id="btn-cat-space"><i class="fa-solid fa-meteor"></i> Space</button></li>
+                    <li><button class="category-btn" data-category="portraits" id="btn-cat-portraits"><i class="fa-solid fa-user-astronaut"></i> Portraits</button></li>
+                    <li class="separator"></li>
+                    <li><button class="category-btn favorites-btn" data-category="favorites" id="btn-cat-favorites"><i class="fa-solid fa-heart"></i> Favorites</button></li>
+                </ul>
+            </div>
+            
+            <div class="results-count" id="gallery-results-count">
+                Showing 12 images
+            </div>
+        </nav>
+        
+        <!-- Gallery Grid -->
+        <main class="gallery-wrapper">
+            <div class="gallery-grid" id="gallery-grid-container">
+                <!-- Cards will be dynamically inserted here via app.js -->
+            </div>
+            
+            <!-- Empty State -->
+            <div class="empty-state hidden" id="empty-state-panel">
+                <i class="fa-solid fa-camera-retro empty-icon"></i>
+                <h3 class="empty-title">No images found</h3>
+                <p class="empty-desc">Try clearing your filters or searching for something else.</p>
+                <button id="reset-filters-btn" class="accent-action-btn">Reset Filters</button>
+            </div>
+        </main>
+        
+        <!-- Interactive Lightbox Modal -->
+        <div class="lightbox-modal hidden" id="lightbox-modal" role="dialog" aria-modal="true">
+            <!-- Autoplay Progress Bar -->
+            <div class="slideshow-progress-bar" id="lightbox-progress-bar"></div>
+
+            <!-- Top Toolbar -->
+            <div class="lightbox-toolbar">
+                <div class="toolbar-left">
+                    <span class="lightbox-counter" id="lightbox-counter">1 / 12</span>
+                </div>
+                <div class="toolbar-right">
+                    <!-- Slideshow Toggle -->
+                    <button class="toolbar-btn" id="lightbox-slideshow-btn" title="Start Slideshow (Space)">
+                        <i class="fa-solid fa-play"></i>
+                        <span class="btn-text">Slideshow</span>
+                    </button>
+                    <!-- Zoom In / Out -->
+                    <button class="toolbar-btn" id="lightbox-zoom-out-btn" title="Zoom Out (-)">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button class="toolbar-btn" id="lightbox-zoom-in-btn" title="Zoom In (+)">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <!-- Favorite Toggle inside Lightbox -->
+                    <button class="toolbar-btn favorite-toggle-btn" id="lightbox-fav-btn" title="Add to Favorites (F)">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <!-- Close Button -->
+                    <button class="toolbar-btn close-btn" id="lightbox-close-btn" title="Close Lightbox (Esc)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lightbox Main Content (Canvas for Zoom/Pan + Nav Buttons) -->
+            <div class="lightbox-viewport" id="lightbox-viewport">
+                <!-- Previous Button -->
+                <button class="nav-arrow prev" id="lightbox-prev-btn" aria-label="Previous image" title="Previous Image (Arrow Left)">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <!-- Zoom Container containing the Image wrapper -->
+                <div class="lightbox-zoom-container" id="lightbox-zoom-container">
+                    <img src="" alt="" class="lightbox-image" id="lightbox-main-img" draggable="false">
+                </div>
+
+                <!-- Next Button -->
+                <button class="nav-arrow next" id="lightbox-next-btn" aria-label="Next image" title="Next Image (Arrow Right)">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Detail Panel -->
+            <div class="lightbox-details-panel glass-panel" id="lightbox-details">
+                <div class="details-main-content">
+                    <div class="title-category-group">
+                        <span class="details-category" id="lightbox-img-category">NATURE</span>
+                        <h2 class="details-title" id="lightbox-img-title">Golden peaks</h2>
+                        <p class="details-desc" id="lightbox-img-desc">A dramatic view of sunrise reflecting golden hues on mountain ridges.</p>
+                    </div>
+                    
+                    <!-- Exif Camera Details -->
+                    <div class="exif-details">
+                        <div class="exif-item" title="Camera">
+                            <i class="fa-solid fa-camera exif-icon"></i>
+                            <span id="exif-camera">Sony α7R IV</span>
+                        </div>
+                        <div class="exif-item" title="Lens Settings">
+                            <i class="fa-solid fa-bullseye exif-icon"></i>
+                            <span id="exif-lens">24-70mm f/2.8 GM</span>
+                        </div>
+                        <div class="exif-item" title="Exposure Settings">
+                            <i class="fa-solid fa-gauge-high exif-icon"></i>
+                            <span id="exif-exposure">1/125s · f/8 · ISO 100</span>
+                        </div>
+                        <div class="exif-item" title="Date Captured">
+                            <i class="fa-solid fa-calendar-day exif-icon"></i>
+                            <span id="exif-date">Oct 14, 2024</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
